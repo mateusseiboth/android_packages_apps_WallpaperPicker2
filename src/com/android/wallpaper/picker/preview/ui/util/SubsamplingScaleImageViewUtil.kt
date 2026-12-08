@@ -29,13 +29,26 @@ object SubsamplingScaleImageViewUtil {
         setOnStateChangedListener(
             object : SubsamplingScaleImageView.OnStateChangedListener {
                 override fun onScaleChanged(p0: Float, p1: Int) {
-                    onNewCrop.invoke(getCropRect(), scale)
+                    notifyCrop(onNewCrop)
                 }
 
                 override fun onCenterChanged(p0: PointF?, p1: Int) {
-                    onNewCrop.invoke(getCropRect(), scale)
+                    notifyCrop(onNewCrop)
                 }
             }
         )
+    }
+
+    // A pinch on a desktop can report a state before the image has a size or while the scale is
+    // not a usable number. An empty crop or a non finite zoom would only break the later maths
+    // (divisions by zero, an infinite scale handed back to the view), so such states are skipped.
+    private fun SubsamplingScaleImageView.notifyCrop(
+        onNewCrop: (crop: Rect, zoom: Float) -> Unit
+    ) {
+        val zoom = scale
+        if (!isReady || !zoom.isFinite() || zoom <= 0f) return
+        val crop = getCropRect()
+        if (crop.isEmpty) return
+        onNewCrop.invoke(crop, zoom)
     }
 }

@@ -50,7 +50,9 @@ object FullResImageViewUtil {
         val defaultRawWallpaperRect =
             WallpaperCropUtils.calculateVisibleRect(rawWallpaperSize, viewSize)
         val visibleRawWallpaperRect =
-            cropRect?.let { CropSizeUtil.fitCropRectToLayoutDirection(it, displaySize, isRtl) }
+            cropRect
+                ?.takeIf { !it.isEmpty && displaySize.y > 0 }
+                ?.let { CropSizeUtil.fitCropRectToLayoutDirection(it, displaySize, isRtl) }
                 ?: defaultRawWallpaperRect
 
         val centerPosition =
@@ -93,7 +95,9 @@ object FullResImageViewUtil {
         val defaultRawWallpaperRect: RectF =
             calculateVisibleRect(rawWallpaperSize, scaleImageViewSize)
         val visibleRawWallpaperRect: RectF =
-            cropRect?.let { fitCropRectToLayoutDirection(it, displaySize, isRtl) }
+            cropRect
+                ?.takeIf { !it.isEmpty && displaySize.y > 0 }
+                ?.let { fitCropRectToLayoutDirection(it, displaySize, isRtl) }
                 ?: defaultRawWallpaperRect
 
         val centerPosition =
